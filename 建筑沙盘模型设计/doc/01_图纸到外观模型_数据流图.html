@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图纸到外观模型 · 数据流图 v1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#182e32;font:16px/1.58 "Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:40px 32px}h1{font-size:clamp(28px,4vw,44px);line-height:1.2;margin:.2em 0}p{margin:.35em 0 .8em}.lead{color:#44605f}.flow{border:1px solid #adc1bb;background:white;margin-top:24px;border-radius:12px;overflow:hidden}.row{display:grid;grid-template-columns:.65fr 1.5fr 1.18fr 1.24fr;border-bottom:1px solid #bfd0ca}.row:last-child{border:0}.row>*{padding:16px;border-right:1px solid #dbe5e0}.row>:last-child{border:0}.head{background:#204846;color:white;font-weight:bold}.phase{background:#e4efea;font-weight:700}.out{color:#1a6453}.back{display:block;color:#844320;margin-top:8px}small{display:block;font-size:.83em;font-weight:normal}h2{font-size:21px}code{overflow-wrap:anywhere;font-size:.9em}a{color:#176051}.arrow{color:#25675b;font-weight:bold}.legend{margin-top:15px}.mobile{display:none}
+@media(max-width:730px){main{padding:20px 12px}.head{display:none}.row:not(.head){display:block}.row>*{border:0;padding:8px 12px}.mobile{display:block;color:#526966;font-size:.8em}.phase{font-size:18px}}
+@media print{@page{size:A4 landscape;margin:9mm}body{background:white;font-size:10pt}main{padding:0;max-width:none}.row{break-inside:avoid}.row>*{padding:7px}h1{font-size:23pt}.flow{margin-top:8px}}
+</style><main>
+<p class="lead">苏州华易航动力科技有限公司 · 数字沙盘 v1</p>
+<p><a href="03_项目进度与核图记录.md">G3.1 外观待审</a>　<a href="../model_v1/04_review/G3/index.html">原图和模型对照</a>　<a href="../model_v1/04_review/G2/overlay.png">查看叠图</a></p><h1>从规划图纸到建筑外观模型</h1>
+<p>从上往下读阶段，从左往右看同一阶段的数据交接。绿色栏中的文件供下一阶段读取，棕色文字指出核验失败时的返回位置。</p>
+<p><b>执行分工</b>　<a href="../skills/architectural-sandtable-workflow/SKILL.md">项目主 Skill</a> 贯穿全程；G0–G1 <a href="../skills/architectural-pdf-vector-analysis/SKILL.md">图纸解析</a> → G1 <a href="../skills/architectural-concept-design/SKILL.md">需求审查</a> → <a href="../skills/architectural-semantic-reconstruction/SKILL.md">建筑语义重建</a> → G2–G4 <a href="../skills/freecad-exterior-modeling/SKILL.md">FreeCAD 外观建模</a>。</p><div class="flow" role="table" aria-label="建模执行泳道">
+<div class="row head" role="row"><div>阶段 ↓</div><div>执行者 · 输入与处理 →</div><div>数据交接 →</div><div>核验与去向 ↓</div></div>
+<div class="row"><div class="phase">G0<small>盘点</small></div><div>原始 PDF＋v1 手册 → 核文件指纹、逐页盘点。将同页内的平面、立面、剖面分别编号。</div><div class="out"><b class="mobile">数据交接</b>输入清单、49 页索引、视图清单和证据裁图</div><div>执行者检查关键视图是否齐全 → G1。<span class="back">页数或指纹变化 ↺ G0 重建索引。</span></div></div>
+<div class="row"><div class="phase">G1<small>校准与取数</small></div><div>按视图分流：矢量路径＋文字 → 并行提取；转曲文字 → 看裁图；图像页 → 标注端点、人工复读。三路汇合后，标定坐标并跨图对齐。</div><div class="out"><b class="mobile">数据交接</b>视图变换、尺寸证据、叠图、疑点单 → 可追溯的模型参数</div><div>独立尺寸和轴线通过 → G2。<span class="back">比例、方位或标高冲突 ↺ G1；待核对象单列，其余可继续。</span></div></div>
+<div class="row"><div class="phase">G2<small>场地与白模</small></div><div>模型参数 → 场地边界与定位 → 四栋单体、连廊、屋顶体块和楼层分组 → 白模。白模指尚未细化材质的三维模型。</div><div class="out"><b class="mobile">数据交接</b>可编辑白模、俯视叠图、连廊剖面对照、分层示意</div><div>用户看落位、轮廓、两端连接和分层 → 认可后 G3。<span class="back">证据有误 ↺ G1；体块生成有误 ↺ G2。</span></div></div>
+<div class="row"><div class="phase">G3<small>外观细化</small></div><div>认可的白模＋单体技术图＋效果图 → 四向立面、窗带、幕墙、入口、屋顶轮廓；同步补道路、车位、绿地和围墙。</div><div class="out"><b class="mobile">数据交接</b>外观模型、同向对照图、对象与来源对应表、简化清单</div><div>用户用街景对照看两栋主楼的识别特征 → 认可后 G4。<span class="back">材质或立面细节 ↺ G3；体量 ↺ G2；控制尺寸 ↺ G1。</span></div></div>
+<div class="row"><div class="phase">G4<small>复开与交付</small></div><div>外观模型 → 保存并重新打开 → 抽量尺寸、逐层隐藏和恢复、逐视角检查 → 整理版本。</div><div class="out"><b class="mobile">数据交接</b>可编辑 FCStd、浏览器可看的 PNG 图集、核验记录、重建脚本及数据</div><div>执行者复核交付清单，用户按图验收 → 完成。<span class="back">文件或预览问题 ↺ G4；模型问题回对应阶段修正并重出预览。</span></div></div>
+</div><h2>两条贯穿全程的数据规则</h2>
+<p><span class="arrow">几何来源 →</span> 每个关键对象能查到 PDF 页码、视图和标注。效果图补充材质和观感，尺寸疑点保留在疑点单。</p>
+<p><span class="arrow">尺寸传递 →</span> 图上坐标经标定换成真实毫米，主模型全程 1:1。1:200 是沙盘展示约定，屏幕缩放不改变模型尺寸。</p>
+<p class="legend">每个阶段的文件名、操作和验收条件见同目录《02_外观模型执行手册.md》。</p></main></html>
+

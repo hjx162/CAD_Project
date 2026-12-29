@@ -1,0 +1,12 @@
+---
+name: architectural-sandtable-workflow
+description: 按阶段组织华易航数字外观模型的读图、白模审核、外观细化与交付。
+---
+
+读取 ../../doc/02_外观模型执行手册.md 和 ../../material/ 中的原始 PDF，按手册建立 model_v1。G0–G1 读取 ../architectural-pdf-vector-analysis/SKILL.md。G1 参考 ../architectural-concept-design/SKILL.md 的需求矩阵与决策问题章节，按对象记录外观要求、来源和确认状态，将影响外形的疑点汇入 issues.csv。此处仅复用需求整理方法，跳过住宅布局与概念引擎生成步骤。再读取 ../architectural-semantic-reconstruction/SKILL.md。G2–G4 读取 ../freecad-exterior-modeling/SKILL.md。
+
+核查每项交接物后推进。涉及证据的修订回到对应视图；涉及体量的修订重新出白模叠图。按手册在 G2、G3 提供用户可看的预览并记录反馈；只暂停受未决尺寸影响的对象。G4 用终版重新生成图集，保留源数据和重建入口。
+
+阶段交接或评审反馈时更新 ../../doc/03_项目进度与核图记录.md；流程改动同步更新手册、数据流图与自建规则。以项目根目录为工作目录，原始资料只读，代码进 code，项目依赖进 env。
+
+G3.1 当前审阅入口为 model_v1/04_review/G3/index.html。记录用户对街景、场地与分层的反馈后转入 G4。
