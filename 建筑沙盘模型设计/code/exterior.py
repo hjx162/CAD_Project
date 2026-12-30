@@ -81,20 +81,38 @@ def window(group,face,plane,a,b,z,h,pitch=1500):
 
 audit=json.loads((root/"01_evidence/source/bands.json").read_text())
 assert audit["sha256"]==json.loads((root/"00_input/manifest.json").read_text("utf8"))["sha256"]
+factory=json.loads((root/"01_evidence/G3_4/factory.json").read_text())
+assert factory["sha256"]==audit["sha256"]
+rear=114150
+east=rear+factory["projection"]
+soffit=factory["soffit"]
+assert east==117150
+def joint(g,z,start):
+    # 由条窗下方的分缝转过端面，沿后墙延伸，在竖窗处断开。
+    for face,plane,a,b in [("E",east,start,50500),("N",50500,rear,east),
+                           ("E",rear,50500,54800),("E",rear,56300,57600)]:
+        strip(g,face,plane,a,b,z-24,48,"metal",22)
+
 for i,(z,band_height) in enumerate(audit["bands"],1):
     g=f"F01_L0{i}"
-    east=117150
     if i==1:
-        box(g,"wall",114150,0,117150,50500,4300,4700)
+        box(g,"wall",rear,0,east,50500,soffit,9000-soffit)
+    else:
+        row=factory["rows"][i-2]
+        assert row["level"]==i and row["seam"]+row["extension"]==z
+        for face,plane,a,b in [("E",east,0,row["split"]),("S",0,east-factory["south_length"],east)]:
+            window(g,face,plane,a,b,row["seam"],row["extension"],1200)
+        joint(g,row["seam"],row["split"])
     window(g,"S",0,33200,east,z,band_height,1200)
     window(g,"E",east,0,50500,z,band_height,1200)
+    window(g,"N",50500,rear,east,z,band_height,1500)
     window(g,"N",57600,10600,93400,z,1500)
     window(g,"N",57600,96900,103600,z,1700)
     window(g,"W",25200,800,8900,z,1500)
     window(g,"S",30400,1900,23800,z,1500)
     strip(g,"S",0,32500,east,z+band_height,95,"alu",180)
     strip(g,"E",east,0,50500,z+band_height,95,"alu",180)
-for face,plane,a in [("E",114150,53100),("S",0,26600),("N",57600,1400),("N",57600,105800)]:
+for face,plane,a in [("S",0,26600),("N",57600,1400),("N",57600,105800)]:
     for i,(z,top) in enumerate([(2500,9000),(9000,13700),(13700,18400),(18400,22600),(22600,26100)],1):
         window(f"F01_L0{i}" if i<5 else "F01_Roof",face,plane,a,a+1370,z,top-z)
 g="F01_L01"
@@ -102,8 +120,20 @@ for a,b in [(49000,75000),(88100,94100),(96500,102500)]:
     window(g,"S",0,a,b,1250,2000,1200)
 for a,b in [(20200,27600),(40200,64600)]:
     window(g,"N",57600,a,b,1250,2000)
-window(g,"E",114150,20700,38900,1300,2000)
-for face,plane,a in [("S",0,40600),("S",0,78400),("E",114150,11800),("E",114150,41000),("N",57600,13100)]:
+for i,(bottom,top) in enumerate([(1000,9000),(9000,13700),(13700,18400),(18400,22600),(22600,25100)],1):
+    group=f"F01_L0{i}" if i<5 else "F01_Roof"
+    window(group,"E",rear,54800,56300,bottom,top-bottom)
+    for level in range(bottom+1100,top-300,1100):
+        strip(group,"E",rear,54800,56300,level,46,"metal",42,80)
+for a,b in [(50500,54800),(56300,57600)]:
+    strip("F01_Roof","E",rear,a,b,23276,48,"metal",92)
+window(g,"E",rear,20300,37100,1000,2000,1200)
+for a in (12400,41200):
+    strip(g,"E",rear,a,a+4000,0,soffit,"dark")
+    for level in range(250,soffit,250):
+        strip(g,"E",rear,a,a+4000,level,30,"alu",30,80)
+    window(g,"E",rear,a+4500,a+6000,0,3000,750)
+for face,plane,a in [("S",0,40600),("S",0,78400),("N",57600,13100)]:
     strip(g,face,plane,a,a+4300,0,4650,"dark")
     for level in range(300,4600,310):
         strip(g,face,plane,a,a+4300,level,40,"alu",30,80)
@@ -149,10 +179,11 @@ for x in (14450,25020):
         box("LINK_Deck1","metal",x,y,x+180,y+180,0,4750)
 
 # 屋顶栏杆和光伏区域。
-for face,plane,a,b in [("S",0,29000,104000),("E",117150,0,50000),("N",57600,19500,104000)]:
+for face,plane,a,b in [("S",0,29000,104000),("E",east,0,50500),("N",50500,rear,east),("N",57600,19500,104000)]:
     strip("F01_Roof",face,plane,a,b,24500,100,"metal")
-    for t in range(a,b,1100):
-        strip("F01_Roof",face,plane,t,t+60,23300,1200,"dark")
+    corner=face=="E" or plane==50500
+    for t in range(a,b,160 if corner else 1100):
+        strip("F01_Roof",face,plane,t,min(t+(28 if corner else 60),b),23300,1200,"dark")
 # 光伏板在主坡面上按 3% 随坡布置，板数仅示意。
 (x0,y0),(x1,y1)=survey["pv"]
 for col in range(14):
@@ -235,9 +266,9 @@ for (a,b),(c,d),low,high in [(sw,nw,15500,27500),(se,ne,39030,54030)]:
         prism("SITE_Fence","metal",[(edge(start),start),(edge(start)+90,start),(edge(end)+90,end),(edge(end),end)],1770,80)
         for y in range(round(start),round(end)-80,420):
             box("SITE_Fence","dark",edge(y),y,edge(y)+90,y+65,-150,1920)
-output=dict(ridge=survey["ridge"],roof_slope=0.03,unit="mm",revision="G3.3",colors=colors,
+output=dict(ridge=survey["ridge"],roof_slope=0.03,unit="mm",revision="G3.4",colors=colors,
             layers=[dict(group=g,material=m,solids=solids) for (g,m),solids in layers.items()])
-(root/"02_data/exterior_g33.json").write_text(json.dumps(output),"utf8")
+(root/"02_data/exterior_g34.json").write_text(json.dumps(output),"utf8")
 print(len(layers),sum(map(len,layers.values())))
 
 

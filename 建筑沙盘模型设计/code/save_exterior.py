@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 Gui.getMainWindow().hide()
 root=Path("model_v1").resolve()
-data=json.loads((root/"02_data/exterior_g33.json").read_text())
+data=json.loads((root/"02_data/exterior_g34.json").read_text())
 doc=App.newDocument("Exterior")
 groups={}
 sources={"F01":"P21–29, P11","O02":"P30–34, P9","SITE":"P16–17, P20, P37",
@@ -80,6 +80,6 @@ for layer in data["layers"]:
     verts,faces=obj.Shape.tessellate(1)
     mesh[name]=[[list(verts[i]) for i in tri] for tri in faces]
 App.closeDocument(doc.Name)
-stage.replace(root/"03_build/site_exterior_g33.FCStd")
-(root/"03_build/exterior_mesh_g33.json").write_text(json.dumps(mesh),"utf8")
+stage.replace(root/"03_build/site_exterior_g34.FCStd")
+(root/"03_build/exterior_mesh_g34.json").write_text(json.dumps(mesh),"utf8")
 print("verified",len(mesh),count,flush=True)

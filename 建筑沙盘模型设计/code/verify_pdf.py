@@ -86,3 +86,48 @@ assert by_page[0]==by_page[1],by_page
 save_table("bands.csv","页 自下第几道 x起 x止 窗底pt 窗顶pt 零点pt mm每点 估算窗底mm 估算高度mm 旧窗底mm 旧高度mm 采用窗底mm 采用高度mm",rows)
 (out/"bands.json").write_text(json.dumps(dict(sha256=digest,bands=by_page[0])),"utf8")
 print(len(verified),by_page)
+
+# 兴旺路立面。长线只给出通长条窗，短线标出上三层的局部下延。
+detail=root/"01_evidence/G3_4"
+detail.mkdir(exist_ok=True)
+vectors[23]=lines(23)
+for n,clip in [(23,(940,164,1026,297)),(27,(900,148,1030,343)),
+               (28,(113,410,214,622)),(29,(296,65,787,292))]:
+    doc[n-1].get_pixmap(clip=pdf.Rect(clip),dpi=432).save(detail/f"P{n}.png")
+scale=23450/(265.29-99.33)
+def nominal(mm):
+    return round(mm/100)*100
+measure={}
+def length(key,n,coords):
+    a,b,c,d=match(n,coords)
+    mm=((a-c)**2+(b-d)**2)**.5*scale
+    measure[key]=dict(page=n,points=[a,b,c,d],mm=mm)
+    return nominal(mm)
+depth=length("projection",23,[993,233.13,971.76,233.13])
+assert depth==length("side",28,[937.2,233.73,958.44,233.73])==3000
+match(27,[933,286.89,933,321.45])
+match(27,[954.24,292.41,954.24,286.89])
+match(29,[724.2,264.21,744,264.21])
+match(29,[310.92,235.89,671.88,235.89])
+soffit=nominal((264.21-235.89)*scale)
+assert soffit==nominal((262.05-233.73)*scale)==4000
+section_bottom=nominal((321.45-292.41)*scale)
+assert section_bottom==4100
+rows=[]
+for i,(sill,seam,ret) in enumerate([(193.41,199.77,539.97),(160.17,166.53,506.73),
+                                      (126.93,133.29,473.49)],2):
+    split=length(f"left_{i}",29,[447.12,seam,310.92,seam])
+    match(29,[447.12,seam,699.48,seam])
+    match(29,[710.04,seam,720,seam])
+    match(29,[671.88,sill,310.92,sill])
+    assert length(f"return_{i}",28,[145.2,ret,123.96,ret])==depth
+    extension=nominal((seam-sill)*scale)
+    assert split==19200 and extension==900
+    rows.append(dict(level=i,split=split,extension=extension,seam=by_page[1][i-1][0]-extension,
+                     seam_pt=seam,sill_pt=sill))
+assert length("south_corner",28,[797.04,131.13,958.44,131.13])==22800
+assert length("ground_window",29,[455.28,248.25,574.2,248.25])==16800
+factory=dict(sha256=digest,mm_per_pt=scale,measurements=measure,projection=depth,soffit=soffit,section_bottom=section_bottom,
+             rows=rows,south_length=22800)
+(detail/"factory.json").write_text(json.dumps(factory,indent=2),"utf8")
+
