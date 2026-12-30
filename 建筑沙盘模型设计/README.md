@@ -1,31 +1,48 @@
 # 苏州华易航园区 · 建筑沙盘模型设计
 
-**G3.4 外观复核待审**　[彩色 FreeCAD 模型](model_v1/03_build/site_exterior_g34.FCStd) · [原图与模型对照页](model_v1/04_review/G3_4/index.html) · [核图记录](doc/03_项目进度与核图记录.md)
+**G3.7 外观复核待审**　[彩色 FreeCAD 模型](model_v1/03_build/site_exterior_g37.FCStd) · [原图与模型对照页](model_v1/04_review/G3_7/index.html) · [核图记录](doc/03_项目进度与核图记录.md)
 
 本项目依据苏州华易航动力科技有限公司的 49 页规划设计方案，重建厂房、办公楼、开敞连廊、两座门卫和园区场地。模型按真实毫米 1:1 建立，支持逐层查看。1:200 是沙盘展示比例。
 
-![从发达路一侧俯瞰园区，左侧为办公楼，中间为连廊，右侧为厂房](model_v1/04_review/G3_4/overview.png)
+![从发达路一侧俯瞰园区，左侧为办公楼，中间为连廊，右侧为厂房](model_v1/04_review/G3_7/overview.png)
 
 ## 查看模型
 
-**在 GitHub 上看图**　点击下方图片放大，或查看[场地总览](model_v1/04_review/G3_4/plan.png)、[开敞连廊](model_v1/04_review/G3_4/bridge.png)和[楼层显隐对比](model_v1/04_review/G3_4/layers.png)。
+**在 GitHub 上看图**　点击下方图片放大，或查看[场地总览](model_v1/04_review/G3_7/plan.png)、[开敞连廊](model_v1/04_review/G3_7/bridge.png)和[楼层显隐对比](model_v1/04_review/G3_7/layers.png)。
 
 | 发达路 · 办公楼 | 兴旺路 · 厂房 |
 | --- | --- |
-| ![办公楼幕墙、四层退台和入口挑檐](model_v1/04_review/G3_4/office.png) | ![厂房横向条窗、端部竖窗和装卸门](model_v1/04_review/G3_4/factory.png) |
-| 对照[原方案第 9 页](model_v1/04_review/G3_4/p9.jpg) | 对照[原方案第 11 页](model_v1/04_review/G3_4/p11.jpg) |
+| ![办公楼幕墙、四层退台和入口挑檐](model_v1/04_review/G3_7/office.png) | ![厂房横向条窗、端部竖窗和装卸门](model_v1/04_review/G3_7/factory.png) |
+| 对照[原方案第 9 页](model_v1/04_review/G3_7/p9.jpg) | 对照[原方案第 11 页](model_v1/04_review/G3_7/p11.jpg) |
 
-**用浏览器对照原图**　下载并解压仓库，保留目录结构，双击 `model_v1/04_review/G3_4/index.html`。页面提供十一个视角，其中鸟瞰、办公楼、厂房和场地可与原方案并排查看。
+**用浏览器对照原图**　下载并解压仓库，保留目录结构，双击 `model_v1/04_review/G3_7/index.html`。页面提供32 项场景对照和示意图，其中鸟瞰、办公楼、厂房和场地可与原方案并排查看。
 
-**在 FreeCAD 中逐层查看**　下载并打开 `model_v1/03_build/site_exterior_g34.FCStd`。展开模型树里的 `F01`（厂房）或 `O02`（办公楼），选中楼层组后按空格隐藏，再按一次恢复。例如选择 `O02_L04` 可隐藏办公楼四层。`LINK` 是独立的连廊组。
+**在 FreeCAD 中逐层查看**　下载并打开 `model_v1/03_build/site_exterior_g37.FCStd`。展开模型树里的 `F01`（厂房）或 `O02`（办公楼），选中楼层组后按空格隐藏，再按一次恢复。例如选择 `O02_L04` 可隐藏办公楼四层。`LINK` 是独立的连廊组。
+
+## 连廊两端的门
+
+[十处出入口对照](model_v1/04_review/G3_7/bridge_doors.png) · [门表](model_v1/01_evidence/G3_7/doors.csv) · [复开检查](model_v1/01_evidence/G3_7/checked.json)
+
+四道架空连廊共 8 处双扇门，另有连廊下方地面 2 处。展开楼层组查看 O02_Door0 至 O02_Door4 和 F01_Door0 至 F01_Door4。编号 0 为地面，其余编号对应通行板。关闭状态下显示门框、双扇门、拉手及图示上亮。门后采用局部进深，内部房间和开门动画不在本版范围内。
+
+## 楼顶标识和入口厂牌
+
+[49 页核对记录](model_v1/04_review/G3_7/audit.html) · [核对表](model_v1/01_evidence/G3_6/pages.csv) · [标识放样 SVG](model_v1/01_evidence/G3_6/huayihang.svg)
+
+| 发达路 | 兴旺路 |
+|---|---|
+| ![塔楼标识](model_v1/04_review/G3_7/office_logo.png) | ![厂房标识](model_v1/04_review/G3_7/factory_logo.png) |
+| ![主入口](model_v1/04_review/G3_7/gate3_name.png) | ![次入口](model_v1/04_review/G3_7/gate4_name.png) |
+
+楼顶标识按原场景图描线，大小与厚度为建模估值。入口中英文小字采用近似字体。夜景灯光与渐变只在 PNG 中表达。
 
 ## 这一版需要核对什么
 
-G3.4 已在 FreeCAD 26.3 中复开，检查了 93 个材质对象、3,302 个实体及保存后的颜色。当前重点是建筑外观和楼栋关系，内部采用简化体块，玻璃以不透明色面表达。
+G3.7 已在 FreeCAD 26.3 中复开，检查了 149 个材质对象、4,622 个实体及保存后的颜色。当前重点是建筑外观和楼栋关系，内部采用简化体块，玻璃以不透明色面表达。
 
-- **厂房与办公楼**　兴旺路侧首层退进 3 m，上三层窗下分缝折回后墙。见[无遮挡局部](model_v1/04_review/G3_4/factory_detail.png)和[正立面](model_v1/04_review/G3_4/factory_front.png)。待核屋面交线、办公楼幕墙分格和入口内凹深度。
+- **厂房与办公楼**　兴旺路侧首层退进 3 m，上三层窗下分缝折回后墙。见[无遮挡局部](model_v1/04_review/G3_7/factory_detail.png)和[正立面](model_v1/04_review/G3_7/factory_front.png)。办公楼左端塔楼相对中间玻璃面后退约 1.3 m。查看[斜视图](model_v1/04_review/G3_7/office_step.png)和[进深尺寸](model_v1/04_review/G3_7/office_plan.png)。屋面交线及其他朝向分格待核。
 - **连廊**　两道通行板的两端高差均为 350 mm，坡向相反。顶板按水平表达，仍需核对办公楼端的交接构造。参见[剖面与标高对照](model_v1/04_review/G2/link.png)。
-- **场地**　95 个机动车位和 40 个非机动车位按分区示意。P17 绿地与 P20 入口已对位，转角和门卫退距仍有量图误差。参见[总图轮廓叠合](model_v1/04_review/G3_4/overlay.png)。
+- **场地**　95 个机动车位和 40 个非机动车位按分区示意。P17 绿地与 P20 入口已对位，转角和门卫退距仍有量图误差。参见[总图轮廓叠合](model_v1/04_review/G3_7/overlay.png)。
 
 反馈时请注明视角、位置和希望调整的内容。例如“发达路视角，办公楼主入口上方的挑檐需要再向外延伸”。外观确认后进入 G4，复核接缝、尺寸与交付文件。
 
@@ -71,10 +88,14 @@ $freecadPython = 'D:\FreeCAD\FreeCAD 26.3\bin\python.exe'
 ```powershell
 & $projectPython code/verify_pdf.py
 & $projectPython code/survey_g33.py
+& $projectPython code/audit_g36.py
+& $projectPython code/signage.py
+& $projectPython code/bridge_doors.py
 & $projectPython code/exterior.py
 & $freecadPython code/save_exterior.py
 & $projectPython code/render.py
-& $projectPython code/check_g33.py --g34
+& $projectPython code/check_g33.py --g37
+& $projectPython code/review_g37.py
 ```
 
-外观脚本将白模参数和立面规则写入 `exterior_g34.json`。FreeCAD 保存并复开彩色模型，渲染脚本再用复开后的网格生成审阅图。运行完成后，从本页顶部进入模型和对照页。
+外观脚本将白模参数和立面规则写入 `exterior_g37.json`。FreeCAD 保存并复开彩色模型，渲染脚本再用复开后的网格生成审阅图。运行完成后，从本页顶部进入模型和对照页。

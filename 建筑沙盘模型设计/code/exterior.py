@@ -9,6 +9,17 @@ colors=dict(wall="e7e9e9",glass="476480",metal="364855",alu="bbc6cd",blue="30496
             road="818991",line="fffdf0",grass="85aa68",paving="c7ccca",dark="687786",wood="ae8662")
 layers=defaultdict(list)
 survey=json.loads((root/"01_evidence/G3_3/geometry.json").read_text())
+office=json.loads((root/"01_evidence/G3_5/office.json").read_text())
+assert office["sha256"]==survey["source"]
+wing=-12550
+recess,step,total=office["nominal_mm"]
+middle=wing+recess
+tower=middle+step
+assert tower==wing+total==-9450
+colors["panel"]="788fa7"
+extra=json.loads((root/"01_evidence/G3_6/audit.json").read_text())
+assert extra["sha256"]==survey["source"] and extra["pages"]==49
+colors.update(stone="babac0",charge="208078")
 gates={"G03_Gate":(-25270,250,13400,3600),"G04_Gate":(131450,54040,8000,3800)}
 
 def prism(group,material,points,z,h,rise=0):
@@ -40,13 +51,13 @@ for item in model["parts"]:
         prism(name,"paving",[(-12550,0),(14450,0),(14450,19800),(7250,19800)],22796,50,-396)
         continue
     if name=="O02_Core":
-        points=[(-9450,42800),(-150,42800),(-150,57600),(-9450,57600)]
+        points=[(tower,42800),(-150,42800),(-150,57600),(tower,57600)]
     if name=="F01_Roof":
         for (x,y),(u,v) in zip(points,points[1:]+points[:1]):
             box(name,"wall",min(x,u)-65,min(y,v)-65,max(x,u)+65,max(y,v)+65,22600,700)
         prism(name,"alu",points,22600,40)
         continue
-    if name.startswith("O02_L") and name!="O02_L01":
+    if name in ("O02_L02","O02_L03","O02_L05"):
         points=[(x,50500 if y==48600 else y) for x,y in points]
     if name in ("O02_L02","O02_L03","O02_L05"):
         points.extend([(-12550,36550),(-10750,36550),(-10750,13840),(-12550,13840)])
@@ -106,8 +117,21 @@ for i,(z,band_height) in enumerate(audit["bands"],1):
     window(g,"S",0,33200,east,z,band_height,1200)
     window(g,"E",east,0,50500,z,band_height,1200)
     window(g,"N",50500,rear,east,z,band_height,1500)
-    window(g,"N",57600,10600,93400,z,1500)
-    window(g,"N",57600,96900,103600,z,1700)
+    if i==1:
+        window(g,"N",57600,10750,103150,z,1500,1200)
+    else:
+        window(g,"N",57600,10750,75550,z,1500,1200)
+        window(g,"N",57600,86350,103150,z-900,2400,1200)
+        strip(g,"N",57600,86350,103150,z-35,70,"metal",42,80)
+        level=z-1000
+        window(g,"N",57600,78900,82900,level,3000,1300)
+        box(g,"alu",77900,57600,83900,58600,level-170,170)
+        box(g,"metal",77900,58550,83900,58600,level+1020,60)
+        for dx in range(77900,83900,150):
+            box(g,"dark",dx,58550,dx+26,58600,level,1020)
+        for dx in (77900,83850):
+            box(g,"metal",dx,57600,dx+50,58550,level+1020,60)
+        if i==4: box(g,"alu",77900,57600,83900,58700,level+3350,160)
     window(g,"W",25200,800,8900,z,1500)
     window(g,"S",30400,1900,23800,z,1500)
     strip(g,"S",0,32500,east,z+band_height,95,"alu",180)
@@ -145,23 +169,40 @@ for x in (33100,38900,83100,104100):
 # 办公幕墙按各层独立分组，四层内收。
 for i,(z,top) in enumerate(zip([0,5000,9350,13700,18050],[5000,9350,13700,18050,22400]),1):
     g=f"O02_L0{i}"
-    west,south=(-10750,1800) if i in (1,4) else (-12550,0)
-    ends=48600 if i==1 else 50500
+    west,south=(middle,1800) if i in (1,4) else (wing,0)
+    ends=48600 if i in (1,4) else 50500
     front=[("W",west,south,ends)]
     if i in (2,3,5):
-        front=[("W",west,south,13840),("W",-10750,13840,36550),("W",west,36550,ends)]
+        front=[("W",west,south,13840),("W",middle,13840,36550),("W",west,36550,ends)]
     for face,plane,a,b in front+[("S",south,west,14450),
                            ("E",14450,south,9500),("E",14450,14700,19800)]:
         window(g,face,plane,a,b,z,top-z)
-        strip(g,face,plane,a,b,top-1000,1000,"wall",155,125)
+        if face=="W" and a==13840 and i==2:
+            strip(g,face,plane,a,b,top-160,160,"alu",90,125)
+        else:
+            strip(g,face,plane,a,b,top-1000,1000,"wall",155,125)
         strip(g,face,plane,a,b,z+1050,75,"alu",50,122)
-    for x in [-7200,-2700,1900,6600,11100]:
-        window(g,"N",19800 if x>0 else 57600,x,x+1250,z+950,2450)
-    if i>1: box(g,"alu",-12550,ends,-9350,57600,z,top-z)
-    for y in range(ends+100,57600 if i>1 else ends,1440):
-        strip(g,"W",-12550,y,y+44,z,top-z,"dark",22)
+    # P34 5–1 轴，楼梯间竖窗与办公翼窄窗在不同进深。
+    for x,w in [(12650,900),(7850,900),(3250,1500)]:
+        window(g,"N",19800,x,x+w,z if i>1 else 1300,3350 if i>1 else 2700)
+    window(g,"N",57600,-2550,-850,z,top-z,2000)
+    for level in range(z+1100,top-200,1100):
+        strip(g,"N",57600,-2550,-850,level,46,"metal",42,80)
+    # P30–34 塔楼外饰贴在后墙上。仅在转角回折，保留幕墙前的错位。
+    box(g,"panel",tower,ends,-9350,57600,z,top-z)
+    for y in range(50400,57600,1440):
+        if y>=ends-100:
+            strip(g,"W",tower,max(ends,y),max(ends,y)+28,z,top-z,"metal",15)
+    strip(g,"W",tower,ends,57600,top-1018,36,"metal",16)
+    window(g,"N",ends,west,tower,z,top-z)
+    strip(g,"N",ends,west,tower,top-1000,1000,"wall",155,125)
+    if i==4:
+        # 四层内退，外沿只保留三层顶的阳台护栏。
+        window(g,"W",wing,0,50500,z,1250)
+        window(g,"N",50500,wing,tower,z,1250)
+        window(g,"S",0,wing,14450,z,1250)
     if i in (2,3,5):
-        strip(g,"W",-10750,13840,36550,z+80,150,"wood",1650,125)
+        if i!=3: strip(g,"W",-10750,13840,36550,z+80,150,"wood",1650,125)
         for y in (13840,36430):
             strip(g,"W",-10750,y,y+120,z+80,top-z-1080,"wall",1680,125)
 # P31 入口雨棚、P34 屋顶幕墙收边。
@@ -169,8 +210,12 @@ box("O02_L01","metal",-14350,13840,-10750,36550,4120,220)
 box("O02_L01","alu",-14350,13840,-10750,36550,4340,80)
 window("O02_Roof","W",-12550,0,50500,23300,1300)
 window("O02_Roof","S",0,-12550,14450,23300,1300)
-box("O02_Core","alu",-12550,50500,-9450,57600,22400,5900)
-window("O02_Core","W",-9450,43500,50400,23300,3650)
+window("O02_Roof","N",50500,wing,tower,23300,1300)
+window("O02_Core","N",57600,-2550,-850,22400,4300,2000)
+for level in range(23500,26700,1100):
+    strip("O02_Core","N",57600,-2550,-850,level,46,"metal",42,80)
+for y in range(43200,57600,1440):
+    strip("O02_Core","W",tower,y,y+28,22400,5900,"dark",15)
 for y in (19900,21900,23900,25900,27900):
     strip("O02_L01","W",-10750,y,y+100,0,3500,"alu",100,135)
 strip("O02_L01","W",-10750,19900,28000,3440,100,"alu",120,130)
@@ -255,20 +300,75 @@ for x in (20500,86600):
     parking(x,58900,2,False,pitch=5800,length=2400)
 for x in (130300,134930):
     parking(x,-12000,20,True,pitch=866,length=1980)
-# 围墙随红线偏角变化，主次出入口留空。
+# P20 闪电符号的坐标，标线不代表充电桩施工点。
+for x,y in extra["ev_mm"]:
+    box("SITE_EV","charge",x-450,y-530,x+450,y+530,-120,24)
+    prism("SITE_EV","line",[(x+i,y+j) for i,j in
+          [(-30,410),(240,410),(40,55),(260,55),(-180,-410),(-60,-80),(-265,-80)]],-96,10)
+# P20 两处厂牌，长度以 P35/36 标注为准。
+box("G03_Plaque","stone",-25270,28550,-24270,38550,-5,2000)
+strip("G03_Plaque","W",-25270,28550,37550,515,1200,"alu",35)
+box("G04_Plaque","stone",134120,33010,135120,39010,-5,2000)
+# 围墙随红线偏角变化，开口向内转接到厂牌或门卫。
 sw,se,ne,nw=survey["site"]
 for (a,b),(c,d) in [(sw,se),(nw,ne)]:
     prism("SITE_Fence","alu",[(a,b),(c,d),(c,d-160 if b>0 else d+160),(a,b-160 if b>0 else b+160)],-150,2000)
-for (a,b),(c,d),low,high in [(sw,nw,15500,27500),(se,ne,39030,54030)]:
+for (a,b),(c,d),low,high in [(sw,nw,250,38550),(se,ne,33010,62040)]:
     def edge(y):
         return a+(c-a)*(y-b)/(d-b)+(130 if a<0 else -130)
     for start,end in [(b,low),(high,d)]:
-        prism("SITE_Fence","metal",[(edge(start),start),(edge(start)+90,start),(edge(end)+90,end),(edge(end),end)],1770,80)
-        for y in range(round(start),round(end)-80,420):
-            box("SITE_Fence","dark",edge(y),y,edge(y)+90,y+65,-150,1920)
-output=dict(ridge=survey["ridge"],roof_slope=0.03,unit="mm",revision="G3.4",colors=colors,
-            layers=[dict(group=g,material=m,solids=solids) for (g,m),solids in layers.items()])
-(root/"02_data/exterior_g34.json").write_text(json.dumps(output),"utf8")
+        for z in (-50,1750):
+            prism("SITE_Fence","metal",[(edge(start),start),(edge(start)+60,start),(edge(end)+60,end),(edge(end),end)],z,40)
+        for k in range(round(start),round(end)-40,4200):
+            box("SITE_Fence","metal",edge(k),k,edge(k)+60,k+40,-150,2000)
+            for y in range(k+120,min(k+4150,round(end)-20),120):
+                box("SITE_Fence","dark",edge(y),y,edge(y)+40,y+20,-10,1760)
+    for y,target in [(low,-25270 if a<0 else 135120),(high,-25270 if a<0 else 135450)]:
+        x,u=sorted((edge(y),target))
+        for z in (-50,1750):
+            box("SITE_Fence","metal",x,y-25,u,y+25,z,40)
+        for i in range(round(x)+40,round(u)-20,120):
+            box("SITE_Fence","dark",i,y-20,i+20,y+20,-10,1760)
+signs=json.loads((root/"01_evidence/G3_6/signs.json").read_text())
+assert signs['sha256']==survey['source']
+colors.update(silver="dce1ee",brand="1b399c",emblem="2346a1",white="ffffff")
+# 屋面女儿墙较下部墙面凸出65mm，补齐标识所在墙带。
+strip("F01_L04","E",east,0,50500,21000,1600,"wall",65)
+openings=json.loads((root/"01_evidence/G3_7/doors.json").read_text("utf8"))
+assert openings['sha256']==survey['source']
+colors.update(door="477d92",frame="293e4c",grip="e0e4e3")
+def portal(d):
+    x,y,z=d['x'],d['y'],d['z']
+    g=d['id']
+    w,h,l=d['width']//2,d['height'],d['leaf']
+    def member(mat,t,u,a,b,c,e):
+        p,q=sorted((x+t*d['inward'],x+u*d['inward']))
+        box(g,mat,p,y+a,q,y+b,z+c,e-c)
+    # 双扇门、外框、上亮、门扇边框、踢板及拉手，门洞由 FreeCAD 切出。
+    if d['deck']==0:
+        member('alu',-1000,0,-w-250,w+250,-150,0)
+    for a,b in [(-w,-w+60),(w-60,w)]:
+        member('frame',60,195,a,b,0,h)
+    member('frame',60,195,-w+60,w-60,h-65,h)
+    if h>l:
+        member('frame',60,195,-w+60,w-60,l-65,l)
+        member('frame',85,160,-25,25,l,h-65)
+        for a,b in [(-w+60,-25),(25,w-60)]:
+            member('glass',100,128,a,b,l,h-65)
+    for a,b in [(-w+63,-3),(3,w-63)]:
+        for u,v in [(a,a+50),(b-50,b)]:
+            member('frame',80,150,u,v,0,l-68)
+        member('frame',80,150,a+50,b-50,0,150)
+        member('frame',80,150,a+50,b-50,l-128,l-68)
+        member('door',105,131,a+50,b-50,150,l-128)
+        center=95 if a>0 else -95
+        member('grip',-15,16,center-18,center+18,820,1500)
+        for low in (850,1440):
+            member('grip',16,105,center-15,center+15,low,low+30)
+for d in openings['doors']: portal(d)
+output=dict(ridge=survey["ridge"],roof_slope=0.03,unit="mm",revision="G3.7",colors=colors,doors=openings['doors'],
+            layers=[dict(group=g,material=m,solids=solids) for (g,m),solids in layers.items()]+signs["layers"])
+(root/"02_data/exterior_g37.json").write_text(json.dumps(output,ensure_ascii=True),"utf8")
 print(len(layers),sum(map(len,layers.values())))
 
 

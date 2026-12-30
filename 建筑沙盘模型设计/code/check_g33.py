@@ -7,11 +7,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 root=Path('model_v1')
 e=root/'01_evidence/G3_3'
-current='--g34' in sys.argv
-revision='G3_4' if current else 'G3_3'
+portals='--g37' in sys.argv
+latest=portals or '--g36' in sys.argv
+office=latest or '--g35' in sys.argv
+current=office or '--g34' in sys.argv
+revision='G3_7' if portals else 'G3_6' if latest else 'G3_5' if office else 'G3_4' if current else 'G3_3'
 review=root/'04_review'/revision
 s=json.loads((e/'geometry.json').read_text())
-m=json.loads((root/'03_build'/('exterior_mesh_g34.json' if current else 'exterior_mesh_g33.json')).read_text())
+m=json.loads((root/'03_build'/('exterior_mesh_'+revision.lower().replace('_','')+'.json')).read_text())
 source,=Path('material').glob('*.pdf')
 assert hashlib.sha256(source.read_bytes()).hexdigest()==s['source']
 def top(key,z):
@@ -67,6 +70,133 @@ if current:
         stats['factory_mm']['levels'].append(dict(level=i,front_area=front.area,return_width=side.bounds[2]-side.bounds[0],
                                                extension=z-front.bounds[1],joint_mm=h if i>1 else None))
     print(stats['factory_mm'])
+if office:
+    evidence=json.loads((root/'01_evidence/G3_5/office.json').read_text())
+    assert evidence['sha256']==s['source']
+    from shapely.geometry import LineString
+    levels=[]
+    for i,z in enumerate([-150,5000,9350,13700,18050],1):
+        g=f'O02_L0{i}_'
+        faces=top(g+'wall',z)
+        footprint=max(getattr(faces,'geoms',[faces]),key=lambda p:p.area)
+        panel=top(g+'panel',max(z,0))
+        def edge(shape,y):
+            return shape.intersection(LineString([(-20000,y),(0,y)])).bounds[0]
+        left=edge(panel,55000)
+        mid=edge(footprint,25000)
+        wing=edge(footprint,43500)
+        assert left-mid==1300 and left==-9450
+        if i in (2,3,5):
+            assert [mid-wing,left-mid,left-wing]==evidence['nominal_mm']
+            assert edge(footprint,10000)==wing
+        else:
+            assert mid==wing
+        # 另查塔楼外所有装饰，不允许重新补平。分缝厚度另计。
+        outer=min(x for name in m if name.startswith(g) for t in m[name] for x,y,_ in t if y>51000)
+        assert outer>=left-20
+        levels.append(dict(level=i,tower=left,middle=mid,side_wall=wing,min_x_at_tower=outer))
+        if i==2:
+            plan=footprint.union(panel)
+    assert min(p[0] for name in m if name.startswith('O02_Core_') for t in m[name] for p in t)>=-9470
+    stats['office_mm']=levels
+    print(levels)
+    # 按发达路正视方向布置平面。纵向放大以便阅读尺寸。
+    im=Image.new('RGB',(1800,760),'#f4f7f8')
+    pen=ImageDraw.Draw(im)
+    def label(x,y,txt,size=30,color='#173747',anchor='mm'):
+        pen.text((x,y),txt,fill=color,font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',size),anchor=anchor)
+    label(64,64,'办公楼二层   /   发达路一侧的墙面进深',43,anchor='lm')
+    label(1735,64,'G3.6     ·     P31 平面核对',28,'#427078','rm')
+    def loc(x,y):
+        return (90+(57600-y)*.028,220+(-9450-x)*.09)
+    from shapely import get_parts
+    for p in get_parts(plan.intersection(box(-15000,0,-8000,57600))):
+        pen.polygon([loc(*q) for q in p.exterior.coords],fill='#d9e4ea')
+    for a,b,x,color,txt in [(57600,50500,-9450,'#b05227','左端塔楼'),(50500,36550,-12550,'#126864','左翼幕墙'),
+                             (36550,13840,-10750,'#205c9a','中间内凹玻璃'),(13840,0,-12550,'#126864','右翼幕墙')]:
+        pen.line([loc(x,a),loc(x,b)],color,10)
+        label(*loc(x+490,(a+b)/2),txt,29,color)
+    for y,x1,x2 in [(50500,-9450,-12550),(36550,-12550,-10750),(13840,-10750,-12550)]:
+        pen.line([loc(x1,y),loc(x2,y)],'#355264',5)
+    for y,a,b in [(220,275,1040),(337,160,680),(499,130,1370)]:
+        for x in range(a,b,20):pen.line((x,y,x+9,y),'#79909d',2)
+    for x,y,u,txt in [(155,220,499,'3.1 m'),(758,220,337,'1.3 m'),(1040,337,499,'1.8 m')]:
+        pen.line((x,y,x,u),'#173747',3)
+        for k in (y,u):pen.line((x-10,k,x+10,k),'#173747',3)
+        label(x+18,(y+u)/2,txt,30,anchor='lm')
+    label(900,582,'↑   从发达路望向办公楼',34)
+    label(900,687,'取复开模型二层墙体和塔楼饰面基准线，进深方向放大显示。尺寸不含窗框、分缝及雨棚。',27,'#45636c')
+    im.save(review/'office_plan.png')
+if latest:
+    folder=root/'01_evidence/G3_6'
+    signs=json.loads((folder/'signs.json').read_text())
+    report=json.loads((folder/'audit.json').read_text())
+    assert signs['sha256']==report['sha256']==s['source']
+    anchors={'F01_Logo':(117215,1,7550),'O02_Logo':(-9450,-1,11000),
+             'G03_Name':(-25305,-1,None),'G04_Name':(135120,1,None)}
+    stats['signs']={}
+    for group,(wall_x,side,width) in anchors.items():
+        vertices=[p for key in m if key.startswith(group+'_') for tri in m[key] for p in tri]
+        x,y,z=zip(*vertices)
+        assert min((v-wall_x)*side for v in x)==0
+        supports={'F01_Logo':['F01_Roof_wall','F01_L04_wall'],'O02_Logo':['O02_Core_wall'],
+                  'G03_Name':['G03_Plaque_alu'],'G04_Name':['G04_Plaque_stone']}
+        backing=union_all([surface(key,0,wall_x) for key in supports[group]])
+        base=union_all([surface(key,0,wall_x) for key in m if key.startswith(group+'_')])
+        assert base.area>0 and base.difference(backing).area<1,(group,base.difference(backing).area)
+        if width:
+            assert abs(max(y)-min(y)-width)<1 and max((v-wall_x)*side for v in x)==125
+            assert min(z)>(24600 if side==-1 else 20995) and max(z)<(28300 if side==-1 else 23300)
+            icon=[p[1]*side for tri in m[group+'_emblem'] for p in tri]
+            label=[p[1]*side for tri in m[group+'_brand'] for p in tri]
+            assert max(icon)<min(label)
+        stats['signs'][group]=dict(width_mm=max(y)-min(y),height_mm=max(z)-min(z),z_mm=[min(z),max(z)])
+    for layer in signs['layers']:
+        key=layer['group']+'_'+layer['material']
+        for x in set(v['x']+v['dx'] for v in layer['solids']):
+            rings=[v['rings'] for v in layer['solids'] if v['x']+v['dx']==x]
+            target=union_all([Polygon(r[0],r[1:]) for r in rings])
+            delta=surface(key,0,x).symmetric_difference(target).area
+            assert delta<1,(key,x,delta)
+    badges=top('SITE_EV_charge',-96)
+    assert len(badges.geoms)==9 and badges.intersection(grass.union(line)).area<1
+    assert top('G03_Plaque_stone',1995).area==10000000
+    assert top('G04_Plaque_stone',1995).area==6000000
+    for i,z in enumerate((9000,13700,18400),2):
+        assert top(f'F01_L0{i}_alu',z).covers(box(77900,57600,83900,58600))
+    stats.update(charging_bays=9,north_platforms=3)
+    print(stats['signs'])
+if portals:
+    folder=root/'01_evidence'/revision
+    schedule=json.loads((folder/'doors.json').read_text('utf8'))
+    checked=json.loads((folder/'checked.json').read_text())
+    assert schedule['sha256']==s['source'] and len(checked)==len(schedule['doors'])==10
+    stats['doors']={}
+    for d in schedule['doors']:
+        key=d['id']
+        x,y,z=d['x'],d['y'],d['z']
+        left,right=y-d['width']/2,y+d['width']/2
+        assert checked[key]['leaves']==2 and checked[key]['bottom']==z
+        opening=box(left,z,right,z+d['height'])
+        wall=surface(d['host']+'_wall',0,x)
+        assert wall.intersection(opening).area<1
+        assert wall.covers(box(left-30,z+1,left,z+d['height']-1))
+        assert wall.covers(box(right,z+1,right+30,z+d['height']-1))
+        vertices=[v for t in m[key+'_frame'] for v in t]
+        bounds=[min(v[1] for v in vertices),min(v[2] for v in vertices),
+                max(v[1] for v in vertices),max(v[2] for v in vertices)]
+        assert tuple(bounds)==opening.bounds,key
+        if d['deck']:
+            deck='LINK_Deck'+str(d['deck'])+'_wall'
+            edge=surface(deck,0,x)
+            assert edge.covers(box(left,z-10,right,z))
+            for index in (0,1):
+                rail=surface('LINK_Rail'+str(d['deck'])+'_'+str(index)+'_glass',0,x)
+                assert not rail.is_empty and rail.distance(opening)>0
+        else:
+            assert top(key+'_alu',0).area>0
+        stats['doors'][key]=dict(frame_yz=bounds,leaf_count=2,deck=d['deck'])
+    print('verified doors',len(stats['doors']))
 (root/'01_evidence'/revision/'validation.json').write_text(json.dumps(stats,indent=2),'utf8')
 
 doc=pdf.open(source)
@@ -97,3 +227,4 @@ draw.text((42,20),revision.replace('_','.')+'   /   P20 原图与复开模型投
 for i,label in enumerate(['道路','绿地','门卫挑檐','停车线']):
     draw.text((1390+i*275,20),'■ '+label,font=font,fill=colors[i])
 canvas.save(review/'overlay.png')
+

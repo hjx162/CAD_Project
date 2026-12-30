@@ -1,0 +1,62 @@
+{
+  "O02_Door0": {
+    "host": "O02_L01",
+    "opening_mm3": 7200000000.0,
+    "leaves": 2,
+    "bottom": 0
+  },
+  "F01_Door0": {
+    "host": "F01_L01",
+    "opening_mm3": 5400000000.0,
+    "leaves": 2,
+    "bottom": 0
+  },
+  "O02_Door1": {
+    "host": "O02_L02",
+    "opening_mm3": 7236000000.0,
+    "leaves": 2,
+    "bottom": 5000
+  },
+  "F01_Door1": {
+    "host": "F01_L01",
+    "opening_mm3": 4140000000.0,
+    "leaves": 2,
+    "bottom": 5000
+  },
+  "O02_Door2": {
+    "host": "O02_L03",
+    "opening_mm3": 7236000000.0,
+    "leaves": 2,
+    "bottom": 9350
+  },
+  "F01_Door2": {
+    "host": "F01_L02",
+    "opening_mm3": 4140000000.0,
+    "leaves": 2,
+    "bottom": 9000
+  },
+  "O02_Door3": {
+    "host": "O02_L04",
+    "opening_mm3": 7236000000.0,
+    "leaves": 2,
+    "bottom": 13700
+  },
+  "F01_Door3": {
+    "host": "F01_L03",
+    "opening_mm3": 4140000000.0,
+    "leaves": 2,
+    "bottom": 13700
+  },
+  "O02_Door4": {
+    "host": "O02_L05",
+    "opening_mm3": 6030000000.0,
+    "leaves": 2,
+    "bottom": 18050
+  },
+  "F01_Door4": {
+    "host": "F01_L04",
+    "opening_mm3": 4140000000.0,
+    "leaves": 2,
+    "bottom": 18400
+  }
+}

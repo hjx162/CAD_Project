@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>华易航园区 · 外观审阅 G3.5</title>
+<style>
+body{background:#f4f6f6;color:#173747;font:16px/1.65 "Microsoft YaHei",sans-serif;max-width:1680px;margin:auto;padding:2vw}h1{font-size:clamp(23px,3vw,36px);margin:0}p{margin:10px 0 20px}nav{display:flex;flex-wrap:wrap;gap:8px}button,a{color:#176058}button{cursor:pointer;border:1px solid #b3c9c5;border-radius:6px;background:white;font:inherit;padding:6px 17px}button[aria-pressed=true]{background:#155650;color:white}section{display:flex;gap:14px;margin-top:16px;align-items:center}figure{margin:0;flex:1;min-width:0}img{width:100%;display:block}figcaption{padding:7px 0;font-weight:bold}figure:only-child{max-width:1210px;margin:auto}footer{border-top:1px solid #b7ccca;padding-top:14px}a{margin-right:1em}@media(max-width:850px){section{display:block}button{padding:4px 9px}}
+</style>
+<h1>华易航园区 · 外观审阅 G3.5</h1>
+<p>选择视角，点击图片查看原尺寸。原图与模型的观察角度略有差异，可对照体量、开窗节奏和入口位置。</p>
+<nav></nav><section></section><p id="note"></p>
+<footer><a href="../../03_build/site_exterior_g35.FCStd">FreeCAD 外观版</a><a href="overlay.png">P20 场地叠合</a><a href="../G2/link.png">连廊标高</a>玻璃用不透明蓝灰面表达。绿地按 P17 裁切，支路边界、设备和车位细节为近似表达。<a href="../../01_evidence/G3_3/P34.png">办公立面</a><a href="../../01_evidence/G3_3/P35.png">主门卫</a><a href="../../01_evidence/G3_3/P36.png">次门卫</a></footer>
+<script>
+const views=[
+["鸟瞰","overview",7,"重点看两栋楼的比例、连廊和屋顶突出物。厂房主坡面约 3%，钢板区 10%，办公屋面 2%。"],
+["发达路","office",9,"左端塔楼位于两翼和中间玻璃面后方。点击“办公楼转角”和“进深尺寸”检查。"],
+["办公楼转角","office_step",0,"斜看幕墙回折处。首层和四层的墙面退进，四层外沿为阳台护栏。"],
+["进深尺寸","office_plan",0,"二层平面取自复开模型，图中下方为发达路。进深方向放大，标注为基准线间距。"],
+["兴旺路","factory",11,"上三层左段玻璃下延，右段窗下分缝折向后墙。首层退进 3 m。点击原方案可看原生分辨率。"],
+["厂房正立面","factory_front",29,"对照 P29，注意左侧约 19.2 m 范围内上三层的玻璃加高段。下方夹层横窗保持等高。"],
+["首层与转角","factory_detail",0,"隐藏门卫和围墙。首层墙面比上部内退 3 m，外观底边标高 4 m。"],
+["场地","plan",13,"模型长边水平，左侧发达路。停车按分区数量示意，消防车道与环道共用路面。"],
+["背面","north",0,"查看屋顶坡面、光伏区及背立面条窗。"],
+["连廊","bridge",0,"两道通行板有 350 mm 高差，顶板按水平示意。"],
+["主入口","gate3",0,"3 号门卫，长 13.4 米。"],
+["次入口","gate4",0,"4 号门卫，长 8 米。"],
+["分层","layers",-1,"右图隐藏办公四层和厂房三层，连廊与屋顶保留。"]]
+const nav=document.querySelector("nav"),stage=document.querySelector("section")
+function show([name,key,page,note]){
+ for(const b of nav.children)b.setAttribute("aria-pressed",b.textContent===name)
+ stage.replaceChildren()
+ function figure(file,title){
+   const f=document.createElement("figure")
+   f.innerHTML='<figcaption>'+title+'</figcaption><a target="_blank" href="'+file+'"><img alt="'+title+'" src="'+file+'"></a>'
+   stage.append(f)
+ }
+ if(page>0)figure(page===9?"../../01_evidence/source/P9_xref70.jpeg":page===29?"../../01_evidence/G3_4/P29.png":page===11?"../../01_evidence/source/P11_xref86.jpeg":"p"+page+".jpg","原方案 · 第 "+page+" 页")
+ if(page<0)figure("overview.png","完整模型")
+ figure(key+".png","模型 · "+name)
+ document.getElementById("note").textContent=note
+}
+for(const item of views){
+ const b=document.createElement("button")
+ b.textContent=item[0]
+ b.onclick=()=>show(item)
+ nav.append(b)
+}
+show(views[1])
+</script></html>

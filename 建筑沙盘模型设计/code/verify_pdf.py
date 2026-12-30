@@ -131,3 +131,37 @@ factory=dict(sha256=digest,mm_per_pt=scale,measurements=measure,projection=depth
              rows=rows,south_length=22800)
 (detail/"factory.json").write_text(json.dumps(factory,indent=2),"utf8")
 
+# P31、P32 各层平面分别量取，第四层外线为阳台栏板。
+office_dir=root/"01_evidence/G3_5"
+office_dir.mkdir(exist_ok=True)
+for n,clip in [(30,(691,151,806,304)),(31,(133,129,267,390)),
+               (32,(132,129,267,390)),(33,(134,155,267,326)),(34,(109,474,299,720))]:
+    vectors[n]=lines(n)
+    doc[n-1].get_pixmap(clip=pdf.Rect(clip),dpi=432).save(office_dir/f"P{n}.png")
+match(31,[249,144.81,174,144.81])
+unit=10600/75
+match(33,[183.84,306.45,249.72,306.45])
+assert abs(65.88*unit-9300)<20
+office_rows=[]
+for level,(page,outer,inner,tower) in enumerate([
+        (31,(160.56,266.97,237.93),(173.28,497.25,336.69),(182.4,186.93,237.93)),
+        (31,(699.36,337.17,237.93),(712.08,497.25,337.89),(721.32,186.93,237.93)),
+        (32,(160.56,237.93,596.01),(173.28,283.17,250.65),(182.4,186.93,250.65)),
+        (32,(738,335.25,237.93),(750.72,464.73,336.69),(759.84,186.93,237.93))],2):
+    coords=[match(page,[x,y,x,v]) for x,y,v in (outer,inner,tower)]
+    a,b,c=[line[0] for line in coords]
+    offsets=[round(delta*unit,1) for delta in (b-a,c-b,c-a)]
+    assert [nominal(mm) for mm in offsets]==[1800,1300,3100]
+    office_rows.append(dict(page=page,level=level,lines_pt=coords,offsets_mm=offsets))
+match(30,[727.44,186.93,727.44,250.65])
+match(30,[718.2,315.09,718.2,250.65])
+assert nominal((727.44-718.2)*unit)==1300
+match(33,[182.4,186.93,182.4,237.93])
+match(34,[139.2,499.53,243.96,499.53])
+for y in (548.37,579.21,609.93,640.77,671.49):
+    match(34,[190.08,y,139.2,y])
+office=dict(sha256=digest,mm_per_pt=unit,levels=office_rows,
+            offsets_order=["wing_to_middle","middle_to_tower","wing_to_tower"],
+            nominal_mm=[nominal(v) for v in office_rows[0]["offsets_mm"]])
+(office_dir/"office.json").write_text(json.dumps(office,indent=2),"utf8")
+
