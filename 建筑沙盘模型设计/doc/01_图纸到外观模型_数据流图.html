@@ -7,7 +7,7 @@
 @media print{@page{size:A4 landscape;margin:9mm}body{background:white;font-size:10pt}main{padding:0;max-width:none}.row{break-inside:avoid}.row>*{padding:7px}h1{font-size:23pt}.flow{margin-top:8px}}
 </style><main>
 <p class="lead">苏州华易航动力科技有限公司 · 数字沙盘 v1</p>
-<p><a href="03_项目进度与核图记录.md">G3.1 外观待审</a>　<a href="../model_v1/04_review/G3/index.html">原图和模型对照</a>　<a href="../model_v1/04_review/G2/overlay.png">查看叠图</a></p><h1>从规划图纸到建筑外观模型</h1>
+<p><a href="03_项目进度与核图记录.md">G3.3 外观复核待审</a>　<a href="../model_v1/04_review/G3_3/index.html">原图和模型对照</a>　<a href="../model_v1/04_review/G3_3/overlay.png">P20 场地叠合</a></p><h1>从规划图纸到建筑外观模型</h1>
 <p>从上往下读阶段，从左往右看同一阶段的数据交接。绿色栏中的文件供下一阶段读取，棕色文字指出核验失败时的返回位置。</p>
 <p><b>执行分工</b>　<a href="../skills/architectural-sandtable-workflow/SKILL.md">项目主 Skill</a> 贯穿全程；G0–G1 <a href="../skills/architectural-pdf-vector-analysis/SKILL.md">图纸解析</a> → G1 <a href="../skills/architectural-concept-design/SKILL.md">需求审查</a> → <a href="../skills/architectural-semantic-reconstruction/SKILL.md">建筑语义重建</a> → G2–G4 <a href="../skills/freecad-exterior-modeling/SKILL.md">FreeCAD 外观建模</a>。</p><div class="flow" role="table" aria-label="建模执行泳道">
 <div class="row head" role="row"><div>阶段 ↓</div><div>执行者 · 输入与处理 →</div><div>数据交接 →</div><div>核验与去向 ↓</div></div>
@@ -16,7 +16,9 @@
 <div class="row"><div class="phase">G2<small>场地与白模</small></div><div>模型参数 → 场地边界与定位 → 四栋单体、连廊、屋顶体块和楼层分组 → 白模。白模指尚未细化材质的三维模型。</div><div class="out"><b class="mobile">数据交接</b>可编辑白模、俯视叠图、连廊剖面对照、分层示意</div><div>用户看落位、轮廓、两端连接和分层 → 认可后 G3。<span class="back">证据有误 ↺ G1；体块生成有误 ↺ G2。</span></div></div>
 <div class="row"><div class="phase">G3<small>外观细化</small></div><div>认可的白模＋单体技术图＋效果图 → 四向立面、窗带、幕墙、入口、屋顶轮廓；同步补道路、车位、绿地和围墙。</div><div class="out"><b class="mobile">数据交接</b>外观模型、同向对照图、对象与来源对应表、简化清单</div><div>用户用街景对照看两栋主楼的识别特征 → 认可后 G4。<span class="back">材质或立面细节 ↺ G3；体量 ↺ G2；控制尺寸 ↺ G1。</span></div></div>
 <div class="row"><div class="phase">G4<small>复开与交付</small></div><div>外观模型 → 保存并重新打开 → 抽量尺寸、逐层隐藏和恢复、逐视角检查 → 整理版本。</div><div class="out"><b class="mobile">数据交接</b>可编辑 FCStd、浏览器可看的 PNG 图集、核验记录、重建脚本及数据</div><div>执行者复核交付清单，用户按图验收 → 完成。<span class="back">文件或预览问题 ↺ G4；模型问题回对应阶段修正并重出预览。</span></div></div>
-</div><h2>两条贯穿全程的数据规则</h2>
+</div><h2>G3.3　从原图到复开检查</h2>
+<p>原 PDF 指纹与控制线 → P26、P31–36 构件量取和 P16、17、20 场地配准 → <a href="../model_v1/01_evidence/G3_3/geometry.json">构件与边界参数</a> → FreeCAD 分组建模 → 复开网格 → <a href="../model_v1/01_evidence/G3_3/validation.json">投影、挑檐和坡度检查</a> → 叠图审阅。超差时回查视图与参数，保留上一版。</p>
+<h2>两条贯穿全程的数据规则</h2>
 <p><span class="arrow">几何来源 →</span> 每个关键对象能查到 PDF 页码、视图和标注。效果图补充材质和观感，尺寸疑点保留在疑点单。</p>
 <p><span class="arrow">尺寸传递 →</span> 图上坐标经标定换成真实毫米，主模型全程 1:1。1:200 是沙盘展示约定，屏幕缩放不改变模型尺寸。</p>
 <p class="legend">每个阶段的文件名、操作和验收条件见同目录《02_外观模型执行手册.md》。</p></main></html>

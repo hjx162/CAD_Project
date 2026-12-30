@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>华易航园区 · 外观审阅 G3.2</title>
+<style>
+body{background:#f4f6f6;color:#173747;font:16px/1.65 "Microsoft YaHei",sans-serif;max-width:1680px;margin:auto;padding:2vw}h1{font-size:clamp(23px,3vw,36px);margin:0}p{margin:10px 0 20px}nav{display:flex;flex-wrap:wrap;gap:8px}button,a{color:#176058}button{cursor:pointer;border:1px solid #b3c9c5;border-radius:6px;background:white;font:inherit;padding:6px 17px}button[aria-pressed=true]{background:#155650;color:white}section{display:flex;gap:14px;margin-top:16px;align-items:center}figure{margin:0;flex:1;min-width:0}img{width:100%;display:block}figcaption{padding:7px 0;font-weight:bold}figure:only-child{max-width:1210px;margin:auto}footer{border-top:1px solid #b7ccca;padding-top:14px}a{margin-right:1em}@media(max-width:850px){section{display:block}button{padding:4px 9px}}
+</style>
+<h1>华易航园区 · 外观审阅 G3.2</h1>
+<p>选择视角，点击图片查看原尺寸。原图与模型的观察角度略有差异，可对照体量、开窗节奏和入口位置。</p>
+<nav></nav><section></section><p id="note"></p>
+<footer><a href="../../03_build/site_exterior_g32.FCStd">FreeCAD 外观版</a><a href="../G2/overlay.png">总图定位</a><a href="../G2/link.png">连廊标高</a>玻璃用不透明蓝灰面表达。窗格、屋顶设备、车位和绿化采用示意尺寸。</footer>
+<script>
+const views=[
+["鸟瞰","overview",7,"重点看两栋楼的比例、连廊和屋顶突出物。主屋面采用 3% 简化坡面。"],
+["发达路","office",9,"办公楼四层内收，横向铝板包边。入口挑檐、玻璃分格及塔楼饰面待审。"],
+["兴旺路","factory",11,"厂房四道横窗与端部竖窗独立表达。首层局部外挑范围仍需复核。"],
+["场地","plan",13,"模型长边水平，左侧发达路。停车按分区数量示意，消防车道与环道共用路面。"],
+["背面","north",0,"查看屋顶坡面、光伏区及背立面条窗。"],
+["连廊","bridge",0,"两道通行板有 350 mm 高差，顶板按水平示意。"],
+["主入口","gate3",0,"3 号门卫，长 13.4 米。"],
+["次入口","gate4",0,"4 号门卫，长 8 米。"],
+["分层","layers",-1,"右图隐藏办公四层和厂房三层，连廊与屋顶保留。"]]
+const nav=document.querySelector("nav"),stage=document.querySelector("section")
+function show([name,key,page,note]){
+ for(const b of nav.children)b.setAttribute("aria-pressed",b.textContent===name)
+ stage.replaceChildren()
+ function figure(file,title){
+   const f=document.createElement("figure")
+   f.innerHTML='<figcaption>'+title+'</figcaption><a target="_blank" href="'+file+'"><img alt="'+title+'" src="'+file+'"></a>'
+   stage.append(f)
+ }
+ if(page>0)figure("p"+page+".jpg","原方案 · 第 "+page+" 页")
+ if(page<0)figure("overview.png","完整模型")
+ figure(key+".png","模型 · "+name)
+ document.getElementById("note").textContent=note
+}
+for(const item of views){
+ const b=document.createElement("button")
+ b.textContent=item[0]
+ b.onclick=()=>show(item)
+ nav.append(b)
+}
+show(views[0])
+</script></html>

@@ -7,10 +7,10 @@ import moderngl as gl
 from PIL import Image, ImageDraw, ImageFont
 
 root=Path("model_v1")
-out=root/"04_review/G3"
+out=root/"04_review/G3_3"
 out.mkdir(exist_ok=True)
-palette=json.loads((root/"02_data/exterior.json").read_text())["colors"]
-mesh=json.loads((root/"03_build/exterior_mesh.json").read_text())
+palette=json.loads((root/"02_data/exterior_g33.json").read_text())["colors"]
+mesh=json.loads((root/"03_build/exterior_mesh_g33.json").read_text())
 blocks=[]
 for name,tris in mesh.items():
     material=name.split("_")[-1]
@@ -95,7 +95,7 @@ def render(key,title,center,eye,width):
     board.paste(image,(0,110))
     draw=ImageDraw.Draw(board)
     draw.text((50,32),title,font=ImageFont.truetype("C:/Windows/Fonts/msyhbd.ttc",36),fill="#193747")
-    draw.text((1730,56),"苏州华易航    /    G3.1    ·    外观审阅",anchor="rm",font=ImageFont.truetype("C:/Windows/Fonts/msyh.ttc",25),fill="#34665e")
+    draw.text((1730,56),"苏州华易航    /    G3.3    ·    外观审阅",anchor="rm",font=ImageFont.truetype("C:/Windows/Fonts/msyh.ttc",25),fill="#34665e")
     board.save(out/(key+".png"))
 
 render("overview","园区鸟瞰   ·   发达路侧",[54,27,7],[-.45,-.83,.68],202)

@@ -8,18 +8,22 @@ import json
 from pathlib import Path
 Gui.getMainWindow().hide()
 root=Path("model_v1").resolve()
-data=json.loads((root/"02_data/exterior.json").read_text())
+data=json.loads((root/"02_data/exterior_g33.json").read_text())
 doc=App.newDocument("Exterior")
 groups={}
-sources={"F01":"P21–29, P11","O02":"P30–34, P9","SITE":"P13–20, P37",
+sources={"F01":"P21–29, P11","O02":"P30–34, P9","SITE":"P16–17, P20, P37",
          "G03":"P20, P35","G04":"P20, P36","LINK":"P23–27"}
 
-def body(values):
+def body(values,along_y=False,wedge=False):
     points,z,h,rise=values
-    xs=[x for x,y in points]
-    slope=rise/(max(xs)-min(xs))
-    loop=[App.Vector(x,y,z+(x-min(xs))*slope) for x,y in points]
-    return Part.Face(Part.makePolygon(loop+loop[:1])).extrude(App.Vector(0,0,h))
+    axis=[y if along_y else x for x,y in points]
+    slope=rise/(max(axis)-min(axis))
+    loop=[App.Vector(x,y,z+(t-min(axis))*slope) for (x,y),t in zip(points,axis)]
+    wire=Part.makePolygon(loop+loop[:1])
+    if wedge and rise:
+        base=[App.Vector(x,y,22400) for x,y in points]
+        return Part.makeLoft([Part.makePolygon(base+base[:1]),wire.translated(App.Vector(0,0,h))],True,True)
+    return Part.Face(wire).extrude(App.Vector(0,0,h))
 
 def color(material):
     return tuple(v/255 for v in bytes.fromhex(data["colors"][material]))
@@ -39,14 +43,16 @@ for layer in data["layers"]:
     groups[group].addObject(obj)
     obj.addProperty("App::PropertyString","DrawingSource","Evidence")
     obj.DrawingSource=sources[key]
-    solids=[body(v) for v in layer["solids"]]
+    across=(group.endswith("_Roof") and material=="blue") or (group=="O02_Roof" and material=="paving")
+    wedge=group=="O02_Roof" and material in ("alu","paving")
+    solids=[body(v,across,wedge) for v in layer["solids"]]
     if group=="F01_Roof" and material=="alu":
         # 按第26页主坡面近似，四坡交汇处留窄脊。
         wires=[]
         for inset in (0,28600):
             z=22640+inset*data["roof_slope"]
-            x,y=25300+inset,100+inset
-            u,v=114000-inset,57500-inset
+            x,y=data["ridge"][1][0]-28700+inset,100+inset
+            u,v=data["ridge"][0][0]+28700-inset,57500-inset
             wires.append(Part.makePolygon([App.Vector(a,b,z) for a,b in [(x,y),(u,y),(u,v),(x,v),(x,y)]]))
         solids.append(Part.makeLoft(wires,True,True))
     obj.Shape=Part.makeCompound(solids)
@@ -74,6 +80,6 @@ for layer in data["layers"]:
     verts,faces=obj.Shape.tessellate(1)
     mesh[name]=[[list(verts[i]) for i in tri] for tri in faces]
 App.closeDocument(doc.Name)
-stage.replace(root/"03_build/site_exterior.FCStd")
-(root/"03_build/exterior_mesh.json").write_text(json.dumps(mesh),"utf8")
+stage.replace(root/"03_build/site_exterior_g33.FCStd")
+(root/"03_build/exterior_mesh_g33.json").write_text(json.dumps(mesh),"utf8")
 print("verified",len(mesh),count,flush=True)
